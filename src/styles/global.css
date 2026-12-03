@@ -218,6 +218,27 @@ table {
 .prose .expressive-code {
   margin: 0 0 24px;
 }
+/* ```mermaid の図(remark-mermaid.mjs で変換、BlogPost.astro で描画) */
+.prose pre.mermaid {
+  margin: 0 0 24px;
+  padding: 16px;
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  /* 描画前・JS 無効時はソースをそのまま見せる */
+  font: 12.5px / 1.85 var(--font-mono);
+  color: var(--muted);
+  white-space: pre;
+}
+.prose pre.mermaid[data-rendered] {
+  display: flex;
+  justify-content: center;
+  white-space: normal;
+}
+.prose pre.mermaid svg {
+  height: auto;
+}
 .prose a {
   text-decoration: underline;
   text-underline-offset: 2px;

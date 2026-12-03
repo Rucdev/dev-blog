@@ -362,4 +362,66 @@ if (details) {
   );
   update();
 }
+
+// ```mermaid の図を描画する(remark-mermaid.mjs が <pre class="mermaid"> にしている)
+const diagrams = [...document.querySelectorAll<HTMLElement>("pre.mermaid")];
+if (diagrams.length > 0) {
+  // テーマ切り替えで描き直すので、元のソースを取っておく
+  for (const el of diagrams) el.dataset.source = el.textContent ?? "";
+
+  const root = document.documentElement;
+  const prefersDark = matchMedia("(prefers-color-scheme: dark)");
+  const isDark = () =>
+    root.dataset.theme === "dark" ||
+    (root.dataset.theme !== "light" && prefersDark.matches);
+
+  let generation = 0;
+  const render = async () => {
+    const current = ++generation;
+    const { default: mermaid } = await import("mermaid");
+    await document.fonts.ready;
+    // サイトの配色(global.css の変数)に合わせる
+    const css = getComputedStyle(root);
+    const v = (name: string) => css.getPropertyValue(name).trim();
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: "base",
+      fontFamily: v("--font-sans"),
+      themeVariables: {
+        darkMode: isDark(),
+        background: v("--surface"),
+        primaryColor: v("--surface-strong"),
+        primaryTextColor: v("--ink"),
+        primaryBorderColor: v("--accent-mid"),
+        secondaryColor: v("--accent-empty"),
+        tertiaryColor: v("--surface-alt"),
+        lineColor: v("--muted"),
+        textColor: v("--ink"),
+        clusterBkg: v("--surface-alt"),
+        clusterBorder: v("--faint"),
+        edgeLabelBackground: v("--surface"),
+      },
+    });
+    for (const [i, el] of diagrams.entries()) {
+      try {
+        const { svg } = await mermaid.render(
+          `mermaid-${i}-${current}`,
+          el.dataset.source ?? "",
+        );
+        if (current !== generation) return; // 途中でテーマが変わった
+        el.innerHTML = svg;
+        el.dataset.rendered = "";
+      } catch (error) {
+        console.error("mermaid の描画に失敗しました", error);
+      }
+    }
+  };
+
+  render();
+  new MutationObserver(render).observe(root, {
+    attributes: true,
+    attributeFilter: ["data-theme"],
+  });
+  prefersDark.addEventListener("change", render);
+}
 </script>

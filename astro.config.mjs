@@ -9,6 +9,7 @@ import { defineConfig, fontProviders } from "astro/config";
 import expressiveCode from "astro-expressive-code";
 import * as pagefind from "pagefind";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
+import remarkMermaid from "./src/lib/remark-mermaid.mjs";
 
 /**
  * ビルド後の dist/ から Pagefind の全文検索インデックス(dist/pagefind/)を生成する。
@@ -37,6 +38,8 @@ function pagefindIndex() {
 export default defineConfig({
   site: "https://blog.rucdev.com",
   markdown: {
+    // ```mermaid を expressive-code より先に図用の HTML に置き換える
+    remarkPlugins: [remarkMermaid],
     rehypePlugins: [
       // autolink は id のある見出しにしか効かないので、Astro の id 付与を先に走らせる
       rehypeHeadingIds,

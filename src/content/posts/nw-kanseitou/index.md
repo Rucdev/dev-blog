@@ -22,7 +22,7 @@ tags: ["Ansible", "Python", "Django", "NetBox"]
 
 まあ、Red Hat製品であるAnsible Automation Platformを購入せずAWXを使用している身なのでとやかくいう権利はないかなと。
 
-じゃあどうするか、AIもあるし自分で作ってみるか。
+じゃあどうするか、LLMもあるし自分で作ってみるか。
 
 ※ この記事内で触れないこと
 

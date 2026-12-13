@@ -2,7 +2,7 @@
 
 title: "NW部署の業務がシステム化できたらいいなで作ってみる"
 description: "AWXの代替を起点に、依頼の受付から承認・Ansibleでの投入・NetBoxへの反映までをまとめるNW部署向けフレームワーク nw-kanseitou を作った話"
-pubDate: 2026-12-04T00:09:00+09:00
+pubDate: 2026-12-13T00:23:53+09:00
 tags: ["Ansible", "Python", "Django", "NetBox"]
 
 ---

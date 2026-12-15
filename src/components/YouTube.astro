@@ -1,0 +1,87 @@
+---
+/**
+ * YouTube 動画の埋め込み。MDX 記事から import なしで使える([...slug].astro で登録)。
+ * 共有 URL をそのまま貼ればよい。URL の t=(開始位置)も反映する。
+ *
+ *   <YouTube url="https://youtu.be/dQw4w9WgXcQ?si=xxxx&t=90" />
+ *   <YouTube url="https://www.youtube.com/watch?v=dQw4w9WgXcQ" title="デモ動画" />
+ */
+interface Props {
+  /** 共有 URL(youtu.be / watch?v= / shorts / live / embed)。動画 ID だけでも可 */
+  url: string;
+  /** iframe の title(読み上げ用) */
+  title?: string;
+  /** 再生開始位置(秒)。URL の t= より優先 */
+  start?: number;
+}
+
+const { url, title = "YouTube 動画", start } = Astro.props;
+
+/** 共有 URL から動画 ID と開始位置(秒)を取り出す */
+function parse(input: string): { id: string; t?: number } {
+  const value = input.trim();
+  if (/^[\w-]{11}$/.test(value)) return { id: value };
+
+  let u: URL;
+  try {
+    u = new URL(value);
+  } catch {
+    throw new Error(`YouTube: URL として読めません: ${input}`);
+  }
+  const id =
+    u.hostname === "youtu.be"
+      ? u.pathname.slice(1)
+      : (u.searchParams.get("v") ??
+        u.pathname.match(/^\/(?:shorts|live|embed)\/([\w-]+)/)?.[1]);
+  if (!id || !/^[\w-]{11}$/.test(id)) {
+    throw new Error(`YouTube: 動画 ID が見つかりません: ${input}`);
+  }
+
+  // t=90 / t=90s / t=1m30s / start=90
+  const raw = u.searchParams.get("t") ?? u.searchParams.get("start");
+  const m = raw?.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/);
+  const t = m ? +(m[1] ?? 0) * 3600 + +(m[2] ?? 0) * 60 + +(m[3] ?? 0) : 0;
+  return { id, t: t || undefined };
+}
+
+const video = parse(url);
+const src = new URL(`https://www.youtube-nocookie.com/embed/${video.id}`);
+const startAt = start ?? video.t;
+if (startAt) src.searchParams.set("start", String(startAt));
+---
+
+<div class="youtube">
+  <iframe
+    src={src.href}
+    title={title}
+    loading="lazy"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allow="
+      accelerometer;
+      autoplay;
+      clipboard-write;
+      encrypted-media;
+      gyroscope;
+      picture-in-picture;
+      web-share;
+    "
+    allowfullscreen
+  ></iframe>
+</div>
+
+<style>
+.youtube {
+  margin: 1.5em 0;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface-alt);
+}
+iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+</style>

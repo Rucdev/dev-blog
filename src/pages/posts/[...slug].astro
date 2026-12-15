@@ -1,5 +1,6 @@
 ---
 import { type CollectionEntry, getCollection, render } from "astro:content";
+import YouTube from "../../components/YouTube.astro";
 import BlogPost from "../../layouts/BlogPost.astro";
 import { relatedPosts } from "../../utils/tags";
 
@@ -38,5 +39,6 @@ const { Content, headings } = await render(post);
   nextPost={nextPost}
   related={related}
 >
-  <Content />
+  {/* MDX 記事から import なしで使えるコンポーネント */}
+  <Content components={{ YouTube }} />
 </BlogPost>

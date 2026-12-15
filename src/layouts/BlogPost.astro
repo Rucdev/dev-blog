@@ -268,6 +268,36 @@ const readingMinutes = estimateReadingTime(body ?? "");
 .prose :global(:is(h2, h3, h4)) {
   scroll-margin-top: 20px;
 }
+/* 記事中の折りたたみは 1 カラム時の目次と同じ見た目にする */
+.prose :global(details) {
+  margin: 1.5em 0;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.prose :global(summary) {
+  font: 500 12px var(--font-mono);
+  color: var(--faint);
+  letter-spacing: 0.12em;
+  list-style: none;
+  cursor: pointer;
+}
+.prose :global(summary::-webkit-details-marker) {
+  display: none;
+}
+.prose :global(summary::before) {
+  content: "▸ ";
+}
+.prose :global(details[open] > summary) {
+  margin-bottom: 10px;
+}
+.prose :global(details[open] > summary::before) {
+  content: "▾ ";
+}
+.prose :global(summary:hover) {
+  color: var(--accent);
+}
 .prose :global(.heading-anchor) {
   margin-left: 8px;
   font: 400 0.85em var(--font-mono);
